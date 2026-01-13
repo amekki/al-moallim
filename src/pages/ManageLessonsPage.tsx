@@ -5,8 +5,9 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, PlusCircle } from "lucide-react";
-import LessonCard from "@/components/LessonCard"; // Import the new LessonCard component
-import { toast } from "sonner"; // Using sonner for toasts
+import LessonCard from "@/components/LessonCard";
+import LessonFormDialog from "@/components/LessonFormDialog"; // Import the new dialog component
+import { toast } from "sonner";
 
 interface Lesson {
   id: string;
@@ -20,24 +21,44 @@ const ManageLessonsPage: React.FC = () => {
     { id: "2", title: "الدرس الثاني: الحركات القصيرة", description: "الفتحة، الضمة، الكسرة." },
     { id: "3", title: "الدرس الثالث: الحركات الطويلة", description: "الألف، الواو، الياء." },
   ]);
+  const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
+  const [editingLesson, setEditingLesson] = useState<Lesson | undefined>(undefined);
 
   const handleAddLesson = () => {
-    // In a real application, this would open a form to add a new lesson
-    toast.info("وظيفة إضافة درس جديد ستتوفر قريباً!");
-    console.log("Add new lesson clicked");
+    setEditingLesson(undefined); // Clear any previous editing data
+    setIsFormDialogOpen(true);
   };
 
   const handleEditLesson = (id: string) => {
-    // In a real application, this would navigate to an edit form or open a modal
-    toast.info(`تعديل الدرس رقم: ${id} - هذه الوظيفة قيد التطوير.`);
-    console.log("Edit lesson:", id);
+    const lessonToEdit = lessons.find((lesson) => lesson.id === id);
+    if (lessonToEdit) {
+      setEditingLesson(lessonToEdit);
+      setIsFormDialogOpen(true);
+    }
   };
 
   const handleDeleteLesson = (id: string) => {
-    // In a real application, this would show a confirmation dialog and then delete the lesson
-    setLessons(lessons.filter(lesson => lesson.id !== id));
+    setLessons(lessons.filter((lesson) => lesson.id !== id));
     toast.success(`تم حذف الدرس رقم: ${id}`);
-    console.log("Delete lesson:", id);
+  };
+
+  const handleSaveLesson = (lessonData: { id?: string; title: string; description: string }) => {
+    if (lessonData.id) {
+      // Update existing lesson
+      setLessons(
+        lessons.map((lesson) =>
+          lesson.id === lessonData.id
+            ? { ...lesson, title: lessonData.title, description: lessonData.description }
+            : lesson
+        )
+      );
+      toast.success(`تم تحديث الدرس: ${lessonData.title}`);
+    } else {
+      // Add new lesson
+      const newId = (lessons.length > 0 ? Math.max(...lessons.map(l => parseInt(l.id))) + 1 : 1).toString();
+      setLessons([...lessons, { id: newId, ...lessonData }]);
+      toast.success(`تم إضافة درس جديد: ${lessonData.title}`);
+    }
   };
 
   return (
@@ -75,6 +96,13 @@ const ManageLessonsPage: React.FC = () => {
           </Link>
         </CardContent>
       </Card>
+
+      <LessonFormDialog
+        isOpen={isFormDialogOpen}
+        onClose={() => setIsFormDialogOpen(false)}
+        onSave={handleSaveLesson}
+        initialLessonData={editingLesson}
+      />
     </div>
   );
 };
