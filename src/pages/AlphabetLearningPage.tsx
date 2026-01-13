@@ -1,14 +1,37 @@
 "use client";
 
-import React from "react";
+import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Volume2, Pencil } from "lucide-react"; // For audio and writing icons
+
+const arabicLetters = [
+  'أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'
+];
 
 const AlphabetLearningPage: React.FC = () => {
+  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const playLetterSound = (letter: string) => {
+    // في تطبيق حقيقي، ستقوم بجلب مسار الصوت الصحيح من الواجهة الخلفية أو من خريطة محددة مسبقاً.
+    // حالياً، سنستخدم مساراً افتراضياً.
+    const audioPath = `/audio/${letter}.mp3`; // مثال: /audio/أ.mp3
+    if (audioRef.current) {
+      audioRef.current.src = audioPath;
+      audioRef.current.play().catch(e => console.error("Error playing audio:", e));
+    }
+  };
+
+  const handleLetterClick = (letter: string) => {
+    setSelectedLetter(letter);
+    playLetterSound(letter);
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-160px)] p-4">
-      <Card className="w-full max-w-2xl text-center">
+      <Card className="w-full max-w-3xl text-center">
         <CardHeader>
           <CardTitle className="text-4xl font-extrabold text-primary-foreground bg-primary p-4 rounded-t-lg">
             تعلم الأبجدية العربية
@@ -18,20 +41,44 @@ const AlphabetLearningPage: React.FC = () => {
           <p className="text-xl text-muted-foreground">
             مرحباً يا أبطال! هيا بنا نتعلم حروف اللغة العربية الجميلة.
           </p>
-          <div className="grid grid-cols-3 gap-4">
-            {['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'].map((letter) => (
+
+          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 gap-3">
+            {arabicLetters.map((letter) => (
               <Button
                 key={letter}
-                variant="outline"
-                className="text-3xl font-bold p-6 h-auto aspect-square bg-accent hover:bg-accent-foreground text-accent-foreground hover:text-primary-foreground border-2 border-primary shadow-lg transition-all duration-200 ease-in-out transform hover:scale-105"
+                variant={selectedLetter === letter ? "default" : "outline"}
+                className={`text-3xl font-bold p-4 h-auto aspect-square transition-all duration-200 ease-in-out transform hover:scale-105
+                  ${selectedLetter === letter ? "bg-primary text-primary-foreground border-primary shadow-lg" : "bg-accent hover:bg-accent-foreground text-accent-foreground hover:text-primary-foreground border-2 border-primary shadow-md"}`}
+                onClick={() => handleLetterClick(letter)}
               >
                 {letter}
               </Button>
             ))}
           </div>
-          <p className="text-lg text-gray-700 mt-6">
-            هذه الصفحة ستكون تفاعلية لتعليم الحروف بالصوت والكتابة.
-          </p>
+
+          {selectedLetter && (
+            <div className="mt-8 p-6 border-2 border-dashed border-primary-foreground rounded-lg bg-secondary flex flex-col items-center space-y-4">
+              <h2 className="text-6xl font-extrabold text-primary">{selectedLetter}</h2>
+              <div className="flex space-x-4">
+                <Button onClick={() => playLetterSound(selectedLetter)} className="text-lg px-6 py-3">
+                  <Volume2 className="h-6 w-6 mr-2" /> استمع
+                </Button>
+                <Button variant="outline" className="text-lg px-6 py-3">
+                  <Pencil className="h-6 w-6 mr-2" /> تدرب على الكتابة
+                </Button>
+              </div>
+              <p className="text-md text-muted-foreground">
+                هنا يمكنك رؤية الحرف بشكل أكبر والاستماع إلى نطقه.
+              </p>
+              {/* Placeholder for writing practice */}
+              <div className="w-full h-32 bg-card border border-input rounded-md flex items-center justify-center text-muted-foreground text-lg">
+                مساحة للتدرب على كتابة الحرف "{selectedLetter}"
+              </div>
+            </div>
+          )}
+
+          <audio ref={audioRef} preload="auto" />
+
           <Link to="/">
             <Button variant="secondary" className="mt-4 text-lg px-6 py-3">
               العودة للصفحة الرئيسية
