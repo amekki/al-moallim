@@ -4,7 +4,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Volume2 } from "lucide-react"; // Add Volume2 icon for audio management
+import { Volume2, BookOpen } from "lucide-react"; // Add BookOpen icon for letter management
 
 const AdminDashboardPage: React.FC = () => {
   return (
@@ -25,9 +25,14 @@ const AdminDashboardPage: React.FC = () => {
                 إدارة الدروس
               </Button>
             </Link>
-            <Link to="/admin/manage-audio"> {/* Updated link */}
+            <Link to="/admin/manage-audio">
               <Button variant="default" className="text-lg px-6 py-3 h-auto">
                 <Volume2 className="h-5 w-5 ml-2" /> إدارة الملفات الصوتية
+              </Button>
+            </Link>
+            <Link to="/admin/manage-letters"> {/* New link */}
+              <Button variant="default" className="text-lg px-6 py-3 h-auto">
+                <BookOpen className="h-5 w-5 ml-2" /> إدارة الحروف
               </Button>
             </Link>
             <Button variant="default" className="text-lg px-6 py-3 h-auto">
