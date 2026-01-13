@@ -4,8 +4,9 @@ import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Volume2, Pencil, ChevronLeft, ChevronRight } from "lucide-react"; // For audio, writing icons, and navigation
+import { Volume2, ChevronLeft, ChevronRight } from "lucide-react"; // For audio, and navigation
 import WritingCanvas from "@/components/WritingCanvas"; // Import the new WritingCanvas component
+import { toast } from "sonner"; // Import toast for audio error feedback
 
 const arabicLetters = [
   'أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'
@@ -29,7 +30,10 @@ const AlphabetLearningPage: React.FC = () => {
     const audioPath = `/audio/${letter}.mp3`; // Example: /audio/أ.mp3
     if (audioRef.current) {
       audioRef.current.src = audioPath;
-      audioRef.current.play().catch(e => console.error("Error playing audio:", e));
+      audioRef.current.play().catch(e => {
+        console.error("Error playing audio:", e);
+        toast.error(`تعذر تشغيل صوت الحرف "${letter}". يرجى التأكد من توفر الملف الصوتي.`);
+      });
     }
   };
 
@@ -79,9 +83,6 @@ const AlphabetLearningPage: React.FC = () => {
                 <Button onClick={() => playLetterSound(selectedLetter)} className="text-lg px-6 py-3">
                   <Volume2 className="h-6 w-6 mr-2" /> استمع
                 </Button>
-                <Button variant="outline" className="text-lg px-6 py-3">
-                  <Pencil className="h-6 w-6 mr-2" /> تدرب على الكتابة
-                </Button>
               </div>
               <p className="text-md text-muted-foreground">
                 هنا يمكنك رؤية الحرف بشكل أكبر والاستماع إلى نطقه والتدرب على كتابته.
@@ -89,10 +90,10 @@ const AlphabetLearningPage: React.FC = () => {
               <WritingCanvas letter={selectedLetter} />
               <div className="flex justify-between w-full mt-4">
                 <Button onClick={goToPreviousLetter} variant="outline" className="text-lg px-6 py-3">
-                  <ChevronRight className="h-6 w-6 mr-2" /> الحرف السابق {/* Corrected icon */}
+                  <ChevronRight className="h-6 w-6 mr-2" /> الحرف السابق
                 </Button>
                 <Button onClick={goToNextLetter} variant="outline" className="text-lg px-6 py-3">
-                  الحرف التالي <ChevronLeft className="h-6 w-6 ml-2" /> {/* Corrected icon */}
+                  الحرف التالي <ChevronLeft className="h-6 w-6 ml-2" />
                 </Button>
               </div>
             </div>
