@@ -4,6 +4,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Volume2 } from "lucide-react"; // Add Volume2 icon for audio management
 
 const AdminDashboardPage: React.FC = () => {
   return (
@@ -19,14 +20,16 @@ const AdminDashboardPage: React.FC = () => {
             مرحباً بك في لوحة التحكم. هنا يمكنك إدارة الدروس، الأصوات، والصور.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Link to="/admin/manage-lessons"> {/* Updated link */}
+            <Link to="/admin/manage-lessons">
               <Button variant="default" className="text-lg px-6 py-3 h-auto">
                 إدارة الدروس
               </Button>
             </Link>
-            <Button variant="default" className="text-lg px-6 py-3 h-auto">
-              إدارة الملفات الصوتية
-            </Button>
+            <Link to="/admin/manage-audio"> {/* Updated link */}
+              <Button variant="default" className="text-lg px-6 py-3 h-auto">
+                <Volume2 className="h-5 w-5 ml-2" /> إدارة الملفات الصوتية
+              </Button>
+            </Link>
             <Button variant="default" className="text-lg px-6 py-3 h-auto">
               إدارة الصور
             </Button>
