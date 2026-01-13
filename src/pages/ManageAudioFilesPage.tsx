@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, PlusCircle, Volume2, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import AudioFileFormDialog from "@/components/AudioFileFormDialog"; // Import the new dialog
+import DeleteConfirmationDialog from "@/components/DeleteConfirmationDialog"; // Import delete confirmation
 
 interface AudioFile {
   id: string;
@@ -19,22 +21,55 @@ const ManageAudioFilesPage: React.FC = () => {
     { id: "2", name: "ب.mp3", associatedLetter: "ب" },
     { id: "3", name: "ت.mp3", associatedLetter: "ت" },
   ]);
+  const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
+  const [editingAudioFile, setEditingAudioFile] = useState<AudioFile | undefined>(undefined);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [audioFileToDeleteId, setAudioFileToDeleteId] = useState<string | undefined>(undefined);
 
   const handleAddAudioFile = () => {
-    toast.info("وظيفة إضافة ملف صوتي جديد ستتوفر قريباً!");
-    console.log("Add new audio file clicked");
+    setEditingAudioFile(undefined); // Clear any previous editing data
+    setIsFormDialogOpen(true);
   };
 
   const handleEditAudioFile = (id: string) => {
-    toast.info(`تعديل الملف الصوتي رقم: ${id} - هذه الوظيفة قيد التطوير.`);
-    console.log("Edit audio file:", id);
+    const fileToEdit = audioFiles.find((file) => file.id === id);
+    if (fileToEdit) {
+      setEditingAudioFile(fileToEdit);
+      setIsFormDialogOpen(true);
+    }
   };
 
   const handleDeleteAudioFile = (id: string) => {
-    // In a real application, this would show a confirmation dialog and then delete the file
-    setAudioFiles(audioFiles.filter(file => file.id !== id));
-    toast.success(`تم حذف الملف الصوتي رقم: ${id}`);
-    console.log("Delete audio file:", id);
+    setAudioFileToDeleteId(id);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDeleteAudioFile = () => {
+    if (audioFileToDeleteId) {
+      setAudioFiles(audioFiles.filter((file) => file.id !== audioFileToDeleteId));
+      toast.success(`تم حذف الملف الصوتي رقم: ${audioFileToDeleteId}`);
+      setAudioFileToDeleteId(undefined);
+      setIsDeleteDialogOpen(false);
+    }
+  };
+
+  const handleSaveAudioFile = (fileData: { id?: string; name: string; associatedLetter: string }) => {
+    if (fileData.id) {
+      // Update existing file
+      setAudioFiles(
+        audioFiles.map((file) =>
+          file.id === fileData.id
+            ? { ...file, name: fileData.name, associatedLetter: fileData.associatedLetter }
+            : file
+        )
+      );
+      toast.success(`تم تحديث الملف الصوتي: ${fileData.name}`);
+    } else {
+      // Add new file
+      const newId = (audioFiles.length > 0 ? Math.max(...audioFiles.map(f => parseInt(f.id))) + 1 : 1).toString();
+      setAudioFiles([...audioFiles, { id: newId, ...fileData }]);
+      toast.success(`تم إضافة ملف صوتي جديد: ${fileData.name}`);
+    }
   };
 
   const playAudio = (fileName: string) => {
@@ -99,6 +134,21 @@ const ManageAudioFilesPage: React.FC = () => {
           </Link>
         </CardContent>
       </Card>
+
+      <AudioFileFormDialog
+        isOpen={isFormDialogOpen}
+        onClose={() => setIsFormDialogOpen(false)}
+        onSave={handleSaveAudioFile}
+        initialAudioFileData={editingAudioFile}
+      />
+
+      <DeleteConfirmationDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        onConfirm={confirmDeleteAudioFile}
+        title="تأكيد الحذف"
+        description={`هل أنت متأكد من حذف الملف الصوتي "${audioFiles.find(f => f.id === audioFileToDeleteId)?.name}"؟ لا يمكن التراجع عن هذا الإجراء.`}
+      />
     </div>
   );
 };
