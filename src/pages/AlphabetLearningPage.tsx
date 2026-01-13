@@ -24,9 +24,9 @@ const AlphabetLearningPage: React.FC = () => {
   }, [selectedLetter]); // Play sound when selected letter changes
 
   const playLetterSound = (letter: string) => {
-    // في تطبيق حقيقي، ستقوم بجلب مسار الصوت الصحيح من الواجهة الخلفية أو من خريطة محددة مسبقاً.
-    // حالياً، سنستخدم مساراً افتراضياً.
-    const audioPath = `/audio/${letter}.mp3`; // مثال: /audio/أ.mp3
+    // NOTE: In a real application, you would fetch the correct audio path from a backend or a predefined map.
+    // For now, we are using a placeholder path. Ensure you have audio files like /public/audio/أ.mp3
+    const audioPath = `/audio/${letter}.mp3`; // Example: /audio/أ.mp3
     if (audioRef.current) {
       audioRef.current.src = audioPath;
       audioRef.current.play().catch(e => console.error("Error playing audio:", e));
@@ -89,10 +89,10 @@ const AlphabetLearningPage: React.FC = () => {
               <WritingCanvas letter={selectedLetter} />
               <div className="flex justify-between w-full mt-4">
                 <Button onClick={goToPreviousLetter} variant="outline" className="text-lg px-6 py-3">
-                  <ChevronRight className="h-6 w-6 ml-2" /> الحرف السابق
+                  <ChevronRight className="h-6 w-6 mr-2" /> الحرف السابق {/* Corrected icon */}
                 </Button>
                 <Button onClick={goToNextLetter} variant="outline" className="text-lg px-6 py-3">
-                  الحرف التالي <ChevronLeft className="h-6 w-6 mr-2" />
+                  الحرف التالي <ChevronLeft className="h-6 w-6 ml-2" /> {/* Corrected icon */}
                 </Button>
               </div>
             </div>
