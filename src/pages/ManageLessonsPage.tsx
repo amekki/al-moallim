@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, PlusCircle } from "lucide-react";
 import LessonCard from "@/components/LessonCard";
-import LessonFormDialog from "@/components/LessonFormDialog"; // Import the new dialog component
+import LessonFormDialog from "@/components/LessonFormDialog";
+import DeleteConfirmationDialog from "@/components/DeleteConfirmationDialog"; // Import the new dialog component
 import { toast } from "sonner";
 
 interface Lesson {
@@ -23,6 +24,8 @@ const ManageLessonsPage: React.FC = () => {
   ]);
   const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState<Lesson | undefined>(undefined);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [lessonToDeleteId, setLessonToDeleteId] = useState<string | undefined>(undefined);
 
   const handleAddLesson = () => {
     setEditingLesson(undefined); // Clear any previous editing data
@@ -38,8 +41,17 @@ const ManageLessonsPage: React.FC = () => {
   };
 
   const handleDeleteLesson = (id: string) => {
-    setLessons(lessons.filter((lesson) => lesson.id !== id));
-    toast.success(`تم حذف الدرس رقم: ${id}`);
+    setLessonToDeleteId(id);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDeleteLesson = () => {
+    if (lessonToDeleteId) {
+      setLessons(lessons.filter((lesson) => lesson.id !== lessonToDeleteId));
+      toast.success(`تم حذف الدرس رقم: ${lessonToDeleteId}`);
+      setLessonToDeleteId(undefined);
+      setIsDeleteDialogOpen(false);
+    }
   };
 
   const handleSaveLesson = (lessonData: { id?: string; title: string; description: string }) => {
@@ -78,16 +90,22 @@ const ManageLessonsPage: React.FC = () => {
             <PlusCircle className="h-5 w-5 ml-2" /> إضافة درس جديد
           </Button>
 
-          <div className="grid grid-cols-1 gap-4">
-            {lessons.map((lesson) => (
-              <LessonCard
-                key={lesson.id}
-                lesson={lesson}
-                onEdit={handleEditLesson}
-                onDelete={handleDeleteLesson}
-              />
-            ))}
-          </div>
+          {lessons.length === 0 ? (
+            <p className="text-muted-foreground text-center text-xl py-8">
+              لا توجد دروس حالياً. ابدأ بإضافة درس جديد!
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {lessons.map((lesson) => (
+                <LessonCard
+                  key={lesson.id}
+                  lesson={lesson}
+                  onEdit={handleEditLesson}
+                  onDelete={handleDeleteLesson}
+                />
+              ))}
+            </div>
+          )}
 
           <Link to="/admin/dashboard">
             <Button variant="secondary" className="mt-6 text-lg px-6 py-3">
@@ -102,6 +120,14 @@ const ManageLessonsPage: React.FC = () => {
         onClose={() => setIsFormDialogOpen(false)}
         onSave={handleSaveLesson}
         initialLessonData={editingLesson}
+      />
+
+      <DeleteConfirmationDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        onConfirm={confirmDeleteLesson}
+        title="تأكيد الحذف"
+        description={`هل أنت متأكد من حذف الدرس "${lessons.find(l => l.id === lessonToDeleteId)?.title}"؟ لا يمكن التراجع عن هذا الإجراء.`}
       />
     </div>
   );
