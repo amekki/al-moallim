@@ -6,73 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, PlusCircle, Edit, Trash2 } from "lucide-react";
 import { useLetters } from "@/context/LetterContext";
-import LessonFormDialog from "@/components/LessonFormDialog"; // Reusing for letter form
+import LetterFormDialog from "@/components/LetterFormDialog"; // Import the new dedicated dialog
 import DeleteConfirmationDialog from "@/components/DeleteConfirmationDialog"; // Reusing for letter delete
-
-interface LetterFormDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSave: (letter: { id?: string; value: string }) => void;
-  initialLetterData?: { id: string; value: string };
-}
-
-// Reusing LessonFormDialog structure for letters
-const LetterFormDialog: React.FC<LetterFormDialogProps> = ({
-  isOpen,
-  onClose,
-  onSave,
-  initialLetterData,
-}) => {
-  const [letterValue, setLetterValue] = useState("");
-
-  useEffect(() => {
-    if (initialLetterData) {
-      setLetterValue(initialLetterData.value);
-    } else {
-      setLetterValue("");
-    }
-  }, [initialLetterData, isOpen]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!letterValue.trim()) {
-      return;
-    }
-    onSave({ id: initialLetterData?.id, value: letterValue });
-    onClose();
-  };
-
-  return (
-    <LessonFormDialog
-      isOpen={isOpen}
-      onClose={onClose}
-      onSave={(data) => onSave({ id: data.id, value: data.title })} // Map title to value
-      initialLessonData={initialLetterData ? { id: initialLetterData.id, title: initialLetterData.value, description: "" } : undefined}
-    >
-      <form onSubmit={handleSubmit} className="grid gap-4 py-4">
-        <div className="grid grid-cols-4 items-center gap-4">
-          <label htmlFor="letter" className="text-right">
-            الحرف
-          </label>
-          <input
-            id="letter"
-            value={letterValue}
-            onChange={(e) => setLetterValue(e.target.value)}
-            className="col-span-3 text-right border border-input rounded-md p-2"
-            dir="rtl"
-            maxLength={1} // Ensure only one character
-            required
-          />
-        </div>
-        <div className="flex justify-end">
-          <Button type="submit">
-            {initialLetterData ? "حفظ التعديلات" : "إضافة الحرف"}
-          </Button>
-        </div>
-      </form>
-    </LessonFormDialog>
-  );
-};
 
 
 const ManageLettersPage: React.FC = () => {
