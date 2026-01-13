@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef, useEffect, useState } from 'react';
+import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { RotateCcw, Eraser } from 'lucide-react';
+import { Eraser } from 'lucide-react';
 
 interface WritingCanvasProps {
   letter: string;
@@ -13,7 +13,18 @@ const WritingCanvas: React.FC<WritingCanvasProps> = ({ letter }) => {
   const [isDrawing, setIsDrawing] = useState(false);
   const [canvasContext, setCanvasContext] = useState<CanvasRenderingContext2D | null>(null);
 
-  useEffect(() => {
+  const clearCanvas = useCallback((ctx: CanvasRenderingContext2D | null = canvasContext) => {
+    if (ctx && canvasRef.current) {
+      ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      ctx.fillStyle = 'hsl(var(--card))'; // Match card background
+      ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'hsl(var(--primary))'; // Primary color for drawing
+    }
+  }, [canvasContext]);
+
+  const setupCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (canvas) {
       const ctx = canvas.getContext('2d');
@@ -25,7 +36,15 @@ const WritingCanvas: React.FC<WritingCanvasProps> = ({ letter }) => {
         clearCanvas(ctx); // Clear canvas on initial load or letter change
       }
     }
-  }, [letter]); // Re-initialize canvas when letter changes
+  }, [clearCanvas]);
+
+  useEffect(() => {
+    setupCanvas();
+    window.addEventListener('resize', setupCanvas);
+    return () => {
+      window.removeEventListener('resize', setupCanvas);
+    };
+  }, [letter, setupCanvas]); // Re-initialize canvas when letter changes or window resizes
 
   const startDrawing = ({ nativeEvent }: React.MouseEvent | React.TouchEvent) => {
     if (!canvasContext) return;
@@ -46,17 +65,6 @@ const WritingCanvas: React.FC<WritingCanvasProps> = ({ letter }) => {
     if (!canvasContext) return;
     canvasContext.closePath();
     setIsDrawing(false);
-  };
-
-  const clearCanvas = (ctx: CanvasRenderingContext2D | null = canvasContext) => {
-    if (ctx && canvasRef.current) {
-      ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
-      ctx.fillStyle = 'hsl(var(--card))'; // Match card background
-      ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = 'hsl(var(--primary))'; // Primary color for drawing
-    }
   };
 
   const getCoordinates = (event: React.MouseEvent | React.TouchEvent) => {
@@ -97,11 +105,8 @@ const WritingCanvas: React.FC<WritingCanvasProps> = ({ letter }) => {
         </div>
       </div>
       <div className="flex space-x-2">
-        <Button onClick={() => clearCanvas()} variant="outline" className="text-lg px-4 py-2">
-          <RotateCcw className="h-5 w-5 mr-2" /> إعادة
-        </Button>
         <Button onClick={() => clearCanvas()} variant="destructive" className="text-lg px-4 py-2">
-          <Eraser className="h-5 w-5 mr-2" /> مسح
+          <Eraser className="h-5 w-5 mr-2" /> مسح اللوحة
         </Button>
       </div>
     </div>
