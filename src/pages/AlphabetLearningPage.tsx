@@ -1,18 +1,27 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Volume2, Pencil } from "lucide-react"; // For audio and writing icons
+import { Volume2, Pencil, ChevronLeft, ChevronRight } from "lucide-react"; // For audio, writing icons, and navigation
+import WritingCanvas from "@/components/WritingCanvas"; // Import the new WritingCanvas component
 
 const arabicLetters = [
   'أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'ه', 'و', 'ي'
 ];
 
 const AlphabetLearningPage: React.FC = () => {
-  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+  const [currentLetterIndex, setCurrentLetterIndex] = useState<number>(0);
   const audioRef = useRef<HTMLAudioElement>(null);
+
+  const selectedLetter = arabicLetters[currentLetterIndex];
+
+  useEffect(() => {
+    if (selectedLetter) {
+      playLetterSound(selectedLetter);
+    }
+  }, [selectedLetter]); // Play sound when selected letter changes
 
   const playLetterSound = (letter: string) => {
     // في تطبيق حقيقي، ستقوم بجلب مسار الصوت الصحيح من الواجهة الخلفية أو من خريطة محددة مسبقاً.
@@ -24,9 +33,16 @@ const AlphabetLearningPage: React.FC = () => {
     }
   };
 
-  const handleLetterClick = (letter: string) => {
-    setSelectedLetter(letter);
-    playLetterSound(letter);
+  const handleLetterClick = (index: number) => {
+    setCurrentLetterIndex(index);
+  };
+
+  const goToNextLetter = () => {
+    setCurrentLetterIndex((prevIndex) => (prevIndex + 1) % arabicLetters.length);
+  };
+
+  const goToPreviousLetter = () => {
+    setCurrentLetterIndex((prevIndex) => (prevIndex - 1 + arabicLetters.length) % arabicLetters.length);
   };
 
   return (
@@ -43,13 +59,13 @@ const AlphabetLearningPage: React.FC = () => {
           </p>
 
           <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 gap-3">
-            {arabicLetters.map((letter) => (
+            {arabicLetters.map((letter, index) => (
               <Button
                 key={letter}
-                variant={selectedLetter === letter ? "default" : "outline"}
+                variant={currentLetterIndex === index ? "default" : "outline"}
                 className={`text-3xl font-bold p-4 h-auto aspect-square transition-all duration-200 ease-in-out transform hover:scale-105
-                  ${selectedLetter === letter ? "bg-primary text-primary-foreground border-primary shadow-lg" : "bg-accent hover:bg-accent-foreground text-accent-foreground hover:text-primary-foreground border-2 border-primary shadow-md"}`}
-                onClick={() => handleLetterClick(letter)}
+                  ${currentLetterIndex === index ? "bg-primary text-primary-foreground border-primary shadow-lg" : "bg-accent hover:bg-accent-foreground text-accent-foreground hover:text-primary-foreground border-2 border-primary shadow-md"}`}
+                onClick={() => handleLetterClick(index)}
               >
                 {letter}
               </Button>
@@ -68,11 +84,16 @@ const AlphabetLearningPage: React.FC = () => {
                 </Button>
               </div>
               <p className="text-md text-muted-foreground">
-                هنا يمكنك رؤية الحرف بشكل أكبر والاستماع إلى نطقه.
+                هنا يمكنك رؤية الحرف بشكل أكبر والاستماع إلى نطقه والتدرب على كتابته.
               </p>
-              {/* Placeholder for writing practice */}
-              <div className="w-full h-32 bg-card border border-input rounded-md flex items-center justify-center text-muted-foreground text-lg">
-                مساحة للتدرب على كتابة الحرف "{selectedLetter}"
+              <WritingCanvas letter={selectedLetter} />
+              <div className="flex justify-between w-full mt-4">
+                <Button onClick={goToPreviousLetter} variant="outline" className="text-lg px-6 py-3">
+                  <ChevronRight className="h-6 w-6 ml-2" /> الحرف السابق
+                </Button>
+                <Button onClick={goToNextLetter} variant="outline" className="text-lg px-6 py-3">
+                  الحرف التالي <ChevronLeft className="h-6 w-6 mr-2" />
+                </Button>
               </div>
             </div>
           )}
