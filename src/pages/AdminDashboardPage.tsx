@@ -19,9 +19,11 @@ const AdminDashboardPage: React.FC = () => {
             مرحباً بك في لوحة التحكم. هنا يمكنك إدارة الدروس، الأصوات، والصور.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Button variant="default" className="text-lg px-6 py-3 h-auto">
-              إدارة الدروس
-            </Button>
+            <Link to="/admin/manage-lessons"> {/* Updated link */}
+              <Button variant="default" className="text-lg px-6 py-3 h-auto">
+                إدارة الدروس
+              </Button>
+            </Link>
             <Button variant="default" className="text-lg px-6 py-3 h-auto">
               إدارة الملفات الصوتية
             </Button>
